@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block body %}
+<h3>{{ election.title }} - Results</h3>
+<p>Status: {{ 'OPEN (admin preview)' if election.is_open else 'CLOSED' }}</p>
+{% for r in rows %}
+<div style="margin:10px 0">
+{{ r.name }}: <b>{{ r.votes }}</b>
+<div style="background:#334155;border-radius:4px;height:14px">
+<div style="background:#2563eb;height:14px;border-radius:4px;width:{{ (r.votes * 100 / total) if total else 0 }}%"></div>
+</div>
+</div>
+{% endfor %}
+<p>Total ballots: {{ total }}</p>
+<p>Voters who voted: {{ voters }} of {{ registered }} registered</p>
+<p><a href="{{ url_for('dashboard') }}">Back</a></p>
+{% endblock %}

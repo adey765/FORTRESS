@@ -6,6 +6,7 @@ import cv2
 
 SIZE = (100, 100)  # Fisherface needs every image the same size
 ROOT = Path(__file__).resolve().parent.parent
+CAMERA_INDEX = 1  # same value as app\face.py
 
 
 def main():
@@ -24,7 +25,7 @@ def main():
     if cascade.empty():
         sys.exit("Could not load the face detector file.")
 
-    cap = cv2.VideoCapture(0, cv2.CAP_DSHOW)
+    cap = cv2.VideoCapture(CAMERA_INDEX, cv2.CAP_DSHOW)
     if not cap.isOpened():
         sys.exit("Webcam could not be opened. Close other apps using it.")
 

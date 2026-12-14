@@ -2,11 +2,21 @@
 {% block body %}
 <p>Welcome, {{ user.full_name }} ({{ user.voter_id }}) - role: {{ user.role }}</p>
 {% if user.role == 'admin' %}<p><a href="{{ url_for('integrity') }}">Verify audit integrity</a></p>{% endif %}
-<h3>Open elections</h3>
+<h3>Elections</h3>
 {% for e in elections %}
-<p><a href="{{ url_for('vote', election_id=e.id) }}">{{ e.title }}</a></p>
+<div style="margin:12px 0;padding:10px;border:1px solid #334155;border-radius:6px">
+<b>{{ e.title }}</b> - {{ 'OPEN' if e.is_open else 'CLOSED' }}<br>
+{% if e.is_open %}<a href="{{ url_for('vote', election_id=e.id) }}">Vote</a>{% endif %}
+{% if not e.is_open or user.role == 'admin' %} <a href="{{ url_for('results', election_id=e.id) }}">Results</a>{% endif %}
+{% if user.role == 'admin' %}
+<form method="post" action="{{ url_for('toggle_election', election_id=e.id) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<button>{{ 'Close election' if e.is_open else 'Open election' }}</button>
+</form>
+{% endif %}
+</div>
 {% else %}
-<p>No open elections.</p>
+<p>No elections.</p>
 {% endfor %}
 <form method="post" action="{{ url_for('logout') }}">
 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

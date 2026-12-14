@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block body %}
+<h3>Face verification</h3>
+<p>Good light, face the camera, keep your face in the middle, then click and stay still for about 10 seconds.</p>
+<form method="post" id="f">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<button id="b">Start camera</button>
+</form>
+<script>
+document.getElementById('f').addEventListener('submit', function () {
+  var b = document.getElementById('b');
+  b.disabled = true;
+  b.textContent = 'Camera on... look at the camera';
+});
+</script>
+{% endblock %}

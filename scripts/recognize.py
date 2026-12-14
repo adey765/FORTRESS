@@ -7,6 +7,7 @@ import cv2
 ROOT = Path(__file__).resolve().parent.parent
 MODEL_DIR = ROOT / "models" / "fisherface"
 SIZE = (100, 100)
+CAMERA_INDEX = 1  # same value as app\face.py
 
 
 def latest_version():
@@ -28,15 +29,23 @@ def main():
     cascade = cv2.CascadeClassifier(
         cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
     )
-    cap = cv2.VideoCapture(0, cv2.CAP_DSHOW)
+    cap = cv2.VideoCapture(CAMERA_INDEX, cv2.CAP_DSHOW)
     if not cap.isOpened():
         sys.exit("Webcam could not be opened.")
+    for _ in range(30):  # warm-up: first frames are often black
+        cap.read()
     print("Press Q to quit.")
 
+    fails = 0
     while True:
         ok, frame = cap.read()
         if not ok:
-            break
+            fails += 1
+            if fails > 60:
+                print("Camera gave no frames.")
+                break
+            continue
+        fails = 0
         gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
         faces = cascade.detectMultiScale(
             gray, scaleFactor=1.2, minNeighbors=5, minSize=(80, 80)
@@ -53,9 +62,11 @@ def main():
             cv2.putText(frame, text, (x, y - 8),
                         cv2.FONT_HERSHEY_SIMPLEX, 0.6, color, 2)
         cv2.imshow("FORTRESS recognize", frame)
+        print("frame shown", frame.shape)
         if cv2.waitKey(1) & 0xFF == ord("q"):
-            break
-
+              break
+    cv2.imshow("FORTRESS recognize", frame)
+    print("frame shown", frame.shape)
     cap.release()
     cv2.destroyAllWindows()
 
